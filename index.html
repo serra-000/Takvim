@@ -1,1 +1,232 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Müsait Günler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1D1A39;--bg:#F2E9FF;--mute:#6B6590;--pink:#FF5CA8;--mint:#CFF5DE;--ok:#16A34A;--gold:#FFC93C}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,sans-serif;font-size:16px}
+main{max-width:460px;margin:0 auto;padding:20px 14px 40px}
+h1{font-size:42px;font-weight:800;margin:20px 0 6px;letter-spacing:-1.5px;line-height:1}
+h2{font-size:26px;font-weight:800;margin:0;letter-spacing:-.5px}
+.sub{color:var(--mute);margin:4px 0 14px;font-size:14px}
+input{width:100%;padding:13px 14px;margin:0 0 12px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;font:inherit;font-weight:600;color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+input:focus{outline:none;background:#FFF9D6}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs button{flex:1;padding:11px;border-radius:14px;font-weight:700;background:#fff;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink)}
+.tabs .act{background:var(--pink);color:#fff}
+.go{width:100%;padding:15px;border-radius:14px;background:var(--ink);color:#fff;font-weight:800;font-size:17px;box-shadow:0 4px 0 var(--pink)}
+.go:active,.tabs button:active,.nav button:active{transform:translateY(3px);box-shadow:none}
+.err{color:#C0182B;font-weight:600;min-height:20px;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.lnk{color:var(--ink);font-weight:700;text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:2px;padding:2px 4px}
+.nav{display:flex;align-items:center;gap:5px;margin:8px 0 12px}
+.nav button{width:42px;height:42px;border-radius:12px;background:#fff;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-size:20px;font-weight:800}
+#mon{flex:1;text-align:center;font-weight:800;font-size:21px}
+.wk,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wk i{text-align:center;font-style:normal;font-size:12px;font-weight:700;color:var(--mute);padding-bottom:4px}
+.day{aspect-ratio:1;border-radius:14px;background:#fff;border:2.5px solid var(--ink);position:relative;padding:0;box-shadow:0 3px 0 var(--ink)}
+.day:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.day span{position:absolute;top:4px;left:7px;font-size:14px;font-weight:700}
+.day b{position:absolute;top:3px;right:3px;font-size:11px;background:var(--ok);color:#fff;border-radius:99px;padding:1px 5px}
+.day u{position:absolute;left:0;right:0;bottom:5px;display:flex;justify-content:center;gap:2px;text-decoration:none}
+.day u i{width:7px;height:7px;border-radius:50%}
+.day.on{background:var(--mint)}
+.day.mine{box-shadow:0 3px 0 var(--ink),inset 0 0 0 3px var(--pink)}
+.day.all{background:var(--gold)}
+.day.pick{transform:translateY(-2px)}
+.info{margin-top:16px;padding:14px;background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 var(--ink);font-size:15px;line-height:2}
+.info em{font-style:normal;font-weight:700;padding:3px 10px;border-radius:99px;color:#fff;margin-right:4px;white-space:nowrap}
+.key{margin-top:14px;font-size:13px;color:var(--mute)}
+#dbg{background:#C0182B;color:#fff;padding:10px 14px;font-size:13px;font-weight:600;word-break:break-word}
+</style>
+</head>
+<body>
+<div id="dbg" hidden></div>
+<script>
+window.onerror = function (m, src, l) {
+  var d = document.getElementById('dbg');
+  if (d) { d.hidden = false; d.textContent = 'Hata: ' + m + ' (satır ' + l + ')'; }
+};
+</script>
+<main>
+<section id="home">
+  <h1>Müsait günler 🏖️</h1>
+  <p class="sub">Arkadaşlarınla ortak boş günleri bul.</p>
+  <div class="tabs">
+    <button id="t1" class="act" onclick="setMode('create')">Lobi oluştur</button>
+    <button id="t2" onclick="setMode('join')">Lobiye katıl</button>
+  </div>
+  <input id="lname" placeholder="Lobi adı (örn. Yaz tatili)" maxlength="40">
+  <input id="code" placeholder="Lobi adı" maxlength="40" hidden>
+  <input id="pw" type="password" placeholder="Lobi şifresi">
+  <input id="nick" placeholder="Takma adın" maxlength="20">
+  <button id="go" class="go" onclick="enter()">Lobi oluştur</button>
+  <p id="err" class="err"></p>
+</section>
 
+<section id="cal" hidden>
+  <div class="top">
+    <div>
+      <h2 id="ln"></h2>
+      <p class="sub">Arkadaşların lobi adı ve şifreyle katılır</p>
+    </div>
+    <button class="lnk" onclick="leave()">Çık</button>
+  </div>
+  <div class="nav">
+    <button onclick="step(-12)">«</button>
+    <button onclick="step(-1)">‹</button>
+    <div id="mon"></div>
+    <button onclick="step(1)">›</button>
+    <button onclick="step(12)">»</button>
+  </div>
+  <div class="wk"><i>Pt</i><i>Sa</i><i>Ça</i><i>Pe</i><i>Cu</i><i>Ct</i><i>Pz</i></div>
+  <div id="grid" class="grid"></div>
+  <div id="info" class="info"></div>
+  <p class="key">Pembe çerçeve: senin müsaitliğin. Altın sarısı gün: herkes müsait 🎉</p>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL = 'https://hxvjtaasxwfreeeelbsx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_OAhOvrZq545ZKT6a_QkfHw_zVMzbDVV';
+let db = null;
+try { db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); }
+catch (e) { window.onerror(e.message, '', 0); }
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AY = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const pad = n => String(n).padStart(2, '0');
+const key = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+const PAL = ['#E5338A','#2563EB','#D97706','#7C3AED','#0D9488','#EA580C','#DC2626','#4D7C0F'];
+const col = id => PAL[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % PAL.length];
+
+let S = null;
+try { S = JSON.parse(localStorage.getItem('lobi') || 'null'); } catch (e) {}
+const now = new Date();
+let view = { y: now.getFullYear(), m: now.getMonth() };
+let data = { members: [], days: [] };
+let picked = null;
+let mode = 'create';
+
+function setMode(m) {
+  mode = m;
+  $('t1').className = m === 'create' ? 'act' : '';
+  $('t2').className = m === 'join' ? 'act' : '';
+  $('lname').hidden = m !== 'create';
+  $('code').hidden = m !== 'join';
+  $('go').textContent = m === 'create' ? 'Lobi oluştur' : 'Lobiye katıl';
+  $('err').textContent = '';
+}
+
+async function enter() {
+  const nick = $('nick').value.trim(), pw = $('pw').value;
+  const fail = t => { $('err').textContent = t; };
+  if (!db) return fail('Supabase bağlantısı kurulamadı. Sayfayı yenile.');
+  if (!pw || !nick) return fail('Şifre ve takma ad gerekli.');
+  let r;
+  if (mode === 'create') {
+    const n = $('lname').value.trim();
+    if (!n) return fail('Lobiye bir ad ver.');
+    r = await db.rpc('create_lobby', { p_name: n, p_password: pw, p_nickname: nick });
+  } else {
+    const c = $('code').value.trim();
+    if (!c) return fail('Lobi adını gir.');
+    r = await db.rpc('join_lobby', { p_name: c, p_password: pw, p_nickname: nick });
+  }
+  if (r.error) return fail(r.error.message);
+  S = r.data;
+  localStorage.setItem('lobi', JSON.stringify(S));
+  data = { members: [], days: [] };
+  show();
+  load();
+}
+
+function leave() {
+  localStorage.removeItem('lobi');
+  S = null; picked = null;
+  show();
+}
+
+function copyCode() {
+  if (navigator.clipboard) navigator.clipboard.writeText(S.code);
+}
+
+function step(n) {
+  const t = view.y * 12 + view.m + n;
+  view = { y: Math.floor(t / 12), m: t % 12 };
+  picked = null;
+  data.days = [];
+  draw();
+  load();
+}
+
+async function load() {
+  if (!S) return;
+  const last = new Date(view.y, view.m + 1, 0).getDate();
+  const r = await db.rpc('get_calendar', {
+    p_member_id: S.member_id, p_token: S.token,
+    p_from: key(view.y, view.m, 1), p_to: key(view.y, view.m, last)
+  });
+  if (r.error) { if (/Yetkisiz/.test(r.error.message)) leave(); return; }
+  data = r.data;
+  draw();
+}
+
+async function tap(k) {
+  picked = k;
+  const had = data.days.some(x => x.day === k && x.member_id === S.member_id);
+  if (had) data.days = data.days.filter(x => !(x.day === k && x.member_id === S.member_id));
+  else data.days.push({ day: k, member_id: S.member_id });
+  draw();
+  const r = await db.rpc('toggle_day', { p_member_id: S.member_id, p_token: S.token, p_day: k });
+  if (r.error) load();
+}
+
+function show() {
+  $('home').hidden = !!S;
+  $('cal').hidden = !S;
+  if (S) { $('ln').textContent = S.name; draw(); }
+}
+
+function draw() {
+  if (!S) return;
+  $('mon').textContent = AY[view.m] + ' ' + view.y;
+  const off = (new Date(view.y, view.m, 1).getDay() + 6) % 7;
+  const n = new Date(view.y, view.m + 1, 0).getDate();
+  const by = {};
+  data.days.forEach(x => (by[x.day] = by[x.day] || []).push(x.member_id));
+  const tot = data.members.length;
+  let h = '';
+  for (let i = 0; i < off; i++) h += '<div></div>';
+  for (let d = 1; d <= n; d++) {
+    const k = key(view.y, view.m, d), ids = by[k] || [];
+    const cls = 'day' + (ids.length ? ' on' : '') + (ids.includes(S.member_id) ? ' mine' : '')
+      + (tot > 1 && ids.length === tot ? ' all' : '') + (picked === k ? ' pick' : '');
+    h += `<button class="${cls}" onclick="tap('${k}')"><span>${d}</span>${ids.length ? `<b>✓${ids.length}</b><u>${ids.slice(0, 5).map(i => `<i style="background:${col(i)}"></i>`).join('')}</u>` : ''}</button>`;
+  }
+  $('grid').innerHTML = h;
+
+  if (!picked) { $('info').textContent = 'Müsait olduğun güne dokun, işaretlensin. Tekrar dokunursan kalkar.'; return; }
+  const ids = by[picked] || [];
+  const yes = data.members.filter(m => ids.includes(m.id)).map(m => `<em style="background:${col(m.id)}">${esc(m.nickname)}</em>`);
+  const no = data.members.filter(m => !ids.includes(m.id)).map(m => esc(m.nickname));
+  const d = +picked.slice(8);
+  $('info').innerHTML = `<strong>${d} ${AY[view.m]}</strong><br>`
+    + `Müsait: ${yes.length ? yes.join('') : 'henüz kimse'}`
+    + (no.length ? `<br>İşaretlemeyen: ${no.join(', ')}` : '');
+}
+
+show();
+if (S) load();
+setInterval(load, 20000);
+</script>
+</body>
+</html>
